@@ -1,0 +1,15 @@
+# Orijinal büyük kare dosyaları (447 MB) - depoya eklenmez
+*.png
+!optimized/*.png
+
+# Yedek ve geçici dosyalar
+backup_original/
+*.zip
+
+# Sistem dosyaları
+.DS_Store
+Thumbs.db
+
+# Derleme çıktıları
+*.o
+*.so

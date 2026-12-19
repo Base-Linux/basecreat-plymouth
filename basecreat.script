@@ -1,0 +1,128 @@
+# basecreat Plymouth Boot Animation Theme
+# 501 frames at 1024x576, 8-bit grayscale, plays at ~30fps = ~16.7 seconds
+# Optimized: loads frames on-demand to reduce memory usage
+
+# Window setup - black background
+Window.SetBackgroundTopColor(0.0, 0.0, 0.0)
+Window.SetBackgroundBottomColor(0.0, 0.0, 0.0)
+
+# Animation configuration
+frame_count = 501
+current_frame = 0
+frame_duration = 0.03333  # ~30 fps (1/30)
+accumulator = 0.0
+animation_finished = false
+
+# Cache for loaded frames (keep last few in memory)
+frame_cache = {}
+max_cache_size = 10
+
+# Helper: format frame number with leading zeros
+fun format_frame_num(i) {
+    if (i < 10) {
+        return "000" + i
+    } else if (i < 100) {
+        return "00" + i
+    } else if (i < 1000) {
+        return "0" + i
+    } else {
+        return i
+    }
+}
+
+# Load a single frame on demand
+fun load_frame(i) {
+    if (frame_cache[i] != null) {
+        return frame_cache[i]
+    }
+    
+    filename = format_frame_num(i) + ".png"
+    img = Image(filename)
+    
+    # Manage cache size
+    cache_keys = []
+    for k in frame_cache {
+        cache_keys.push(k)
+    }
+    if (cache_keys.length >= max_cache_size) {
+        # Remove oldest cached frame
+        delete frame_cache[cache_keys[0]]
+    }
+    
+    frame_cache[i] = img
+    return img
+}
+
+# Create sprite for animation
+sprite = Sprite()
+first_frame = load_frame(0)
+sprite.SetImage(first_frame)
+sprite.SetX(Window.GetWidth() / 2 - first_frame.GetWidth() / 2)
+sprite.SetY(Window.GetHeight() / 2 - first_frame.GetHeight() / 2)
+sprite.SetZOrder(1000)
+
+# Progress callback for boot progress
+fun progress_callback(duration, progress) {
+    # Animation continues regardless of boot progress
+}
+
+Plymouth.SetBootProgressFunction(progress_callback)
+
+# Main animation update function
+fun refresh_callback() {
+    global current_frame, accumulator, animation_finished
+    
+    if (animation_finished) {
+        return
+    }
+    
+    accumulator = accumulator + frame_duration
+    
+    # Advance frame when enough time has passed
+    if (accumulator >= frame_duration) {
+        current_frame = current_frame + 1
+        accumulator = 0.0
+        
+        if (current_frame >= frame_count) {
+            # Animation complete - hold on last frame
+            current_frame = frame_count - 1
+            animation_finished = true
+        }
+        
+        # Load and set the new frame
+        new_frame = load_frame(current_frame)
+        sprite.SetImage(new_frame)
+        
+        # Recenter in case frame dimensions vary slightly
+        sprite.SetX(Window.GetWidth() / 2 - new_frame.GetWidth() / 2)
+        sprite.SetY(Window.GetHeight() / 2 - new_frame.GetHeight() / 2)
+    }
+}
+
+Plymouth.SetRefreshFunction(refresh_callback)
+
+# Message display for boot messages
+message_sprite = Sprite()
+message_sprite.SetX(Window.GetWidth() / 2)
+message_sprite.SetY(Window.GetHeight() * 0.88)
+message_sprite.SetZOrder(2000)
+
+fun message_callback(text) {
+    # Messages suppressed for clean animation
+}
+
+Plymouth.SetMessageFunction(message_callback)
+
+# Status update callback
+fun status_callback(new_status) {
+    # Handle status changes if needed
+}
+
+Plymouth.SetStatusFunction(status_callback)
+
+# Quit callback - called when boot completes
+fun quit_callback() {
+    # Animation will be stopped by Plymouth
+}
+
+Plymouth.SetQuitFunction(quit_callback)

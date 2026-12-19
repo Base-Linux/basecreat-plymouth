@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=basecreat
+Description=Basecreat boot animation theme
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/basecreat
+ScriptFile=/usr/share/plymouth/themes/basecreat/basecreat.script
