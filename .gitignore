@@ -22,4 +22,4 @@ Thumbs.db
 
 # Derleme çıktıları
 *.o
-*.so
+*.so*.tar.gz
