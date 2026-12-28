@@ -1,15 +1,16 @@
 # basecreat Plymouth Boot Animation Theme
-# 501 frames at 1024x576, 8-bit grayscale, plays at ~30fps = ~16.7 seconds
-# Optimized: loads frames on-demand to reduce memory usage
+# 136 frames at 1920x1013, 16-color PNG8, plays at ~24fps = ~5.7 seconds
+# Animation: baseOS logo shapes assemble, then "baseOS" text slides in.
+# Optimized: loads frames on-demand to reduce memory usage.
 
-# Window setup - black background
-Window.SetBackgroundTopColor(0.0, 0.0, 0.0)
-Window.SetBackgroundBottomColor(0.0, 0.0, 0.0)
+# Window setup - #949494 (148,148,148) to seamlessly blend with frame edges
+Window.SetBackgroundTopColor(0.580392, 0.580392, 0.580392)
+Window.SetBackgroundBottomColor(0.580392, 0.580392, 0.580392)
 
 # Animation configuration
-frame_count = 501
+frame_count = 136
 current_frame = 0
-frame_duration = 0.03333  # ~30 fps (1/30)
+frame_duration = 0.041666  # ~24 fps (1/24)
 accumulator = 0.0
 animation_finished = false
 
@@ -84,7 +85,7 @@ fun refresh_callback() {
         accumulator = 0.0
         
         if (current_frame >= frame_count) {
-            # Animation complete - hold on last frame
+            # Animation complete - hold on final logo frame
             current_frame = frame_count - 1
             animation_finished = true
         }
@@ -101,7 +102,7 @@ fun refresh_callback() {
 
 Plymouth.SetRefreshFunction(refresh_callback)
 
-# Message display for boot messages
+# Message display for boot messages (suppressed for clean animation)
 message_sprite = Sprite()
 message_sprite.SetX(Window.GetWidth() / 2)
 message_sprite.SetY(Window.GetHeight() * 0.88)

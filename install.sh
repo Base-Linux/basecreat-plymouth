@@ -28,8 +28,8 @@ fi
 frame_count=$(ls "$SOURCE_DIR/optimized"/*.png 2>/dev/null | wc -l)
 echo "Found $frame_count optimized frames"
 
-if [[ $frame_count -lt 100 ]]; then
-    echo "Error: Too few frames ($frame_count). Expected ~500."
+if [[ $frame_count -lt 50 ]]; then
+    echo "Error: Too few frames ($frame_count). Expected 136."
     exit 1
 fi
 
@@ -61,8 +61,8 @@ plymouth-set-default-theme -R "$THEME_NAME"
 echo ""
 echo "✅ Theme '$THEME_NAME' installed successfully!"
 echo ""
-echo "Theme size: ~5.6 MB (optimized from 447 MB)"
-echo "Resolution: 1024x576 | 8-bit grayscale | 501 frames @ 30 FPS"
+echo "Theme size: ~1.7 MB (optimized from 9.9 MB source frames)"
+echo "Resolution: 1920x1013 | 16-color PNG8 | $frame_count frames @ 24 FPS"
 echo ""
 echo "To test without rebooting:"
 echo "  sudo plymouthd --debug --debug-file=/dev/stdout"

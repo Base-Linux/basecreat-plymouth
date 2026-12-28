@@ -1,177 +1,177 @@
-# Özel Plymouth Açılış Teması (Custom Plymouth Boot Theme)
+# basecreat Plymouth Teması
 
-501 kareden (1920x1080 RGBA PNG) oluşturulmuş eksiksiz bir Plymouth açılış animasyonu teması.
+BaseOS için hazırlanmış Plymouth önyükleme animasyonu teması.
 
-## Tema Detayları
+Blender ile render edilmiş 136 kareden oluşan animasyonda önce baseOS logosunu oluşturan parçalar dairesel bir hareketle bir araya gelir, ardından **baseOS** yazısı aşağıdan yukarı kayarak logonun yanına yerleşir ve son karede sabit kalır.
 
-- **Kare Sayısı**: 501 (0000.png - 0500.png)
-- **Çözünürlük**: 1920 × 1080
-- **Format**: PNG, 8-bit RGBA
-- **Kare Hızı (FPS)**: ~30 FPS
-- **Süre**: ~16.7 saniye (son karede döngüye girer)
-- **Arka Plan**: Siyah (0, 0, 0)
+## 📦 Özellikler
 
-## Dosyalar
+| Özellik | Değer |
+|---------|-------|
+| **Tema Adı** | basecreat |
+| **Kare Sayısı** | 136 kare (`0000.png` – `0135.png`) |
+| **Çözünürlük** | 1920×1013 (kaynak: 2048×1080) |
+| **Renk Formatı** | 16 renkli palet PNG (PNG8) |
+| **Kare Hızı** | ~24 FPS (~5.7 saniye) |
+| **Arka Plan** | `#949494` (karelerin arka planıyla aynı gri) |
+| **Boyut (kurulu)** | ~1.7 MB |
+| **Kaynak Boyutu** | 9.9 MB (136 JPG) |
 
-```
-├── 0000.png - 0500.png    # Animasyon kareleri (toplam 501 adet)
-├── custom-theme.plymouth   # Tema yapılandırma dosyası
-├── custom-theme.script     # Animasyon mantığı (JavaScript benzeri)
-├── install.sh              # Kurulum betiği (sudo ile çalıştırın)
-├── uninstall.sh            # Kaldırma betiği (sudo ile çalıştırın)
-├── preview.sh              # Kurulum yapmadan önizleme
-└── README.md               # Bu dosya
-```
+## 🚀 Kurulum
 
-## Hızlı Başlangıç
+### Otomatik Kurulum (Önerilen)
 
-### Önizleme (kurulum yapmadan)
 ```bash
-./preview.sh
-```
-`plymouth-preview` (`plymouth-x11` paketinden gelir) veya `plymouthd` gerektirir.
+# Depoyu klonlayın
+git clone https://github.com/Base-Linux/basecreat-plymouth.git
+cd basecreat-plymouth
 
-### Kurulum
-```bash
+# Temayı yükleyin (root yetkisi gerektirir)
 sudo ./install.sh
 ```
-Bu komut şunları yapar:
-1. Tüm kareleri ve tema dosyalarını `/usr/share/plymouth/themes/custom-theme/` dizinine kopyalar
-2. Temayı Plymouth'a kaydeder
-3. Varsayılan açılış teması olarak ayarlar
-4. initramfs'i yeniden oluşturur
 
-### Kaldırma
-```bash
-sudo ./uninstall.sh
-```
-Temayı kaldırır ve varsayılan bir temaya (bgrt veya spinner) geri döner.
-
-## Manuel Kurulum
-
-Manuel kurulumu tercih ederseniz:
+### Manuel Kurulum
 
 ```bash
 # Tema dizinini oluşturun
-sudo mkdir -p /usr/share/plymouth/themes/custom-theme
+sudo mkdir -p /usr/share/plymouth/themes/basecreat
 
-# Kareleri kopyalayın
-sudo cp *.png /usr/share/plymouth/themes/custom-theme/
-
-# Tema dosyalarını kopyalayın
-sudo cp custom-theme.plymouth custom-theme.script /usr/share/plymouth/themes/custom-theme/
+# Kareleri ve yapılandırma dosyalarını kopyalayın
+sudo cp optimized/*.png /usr/share/plymouth/themes/basecreat/
+sudo cp basecreat.plymouth basecreat.script /usr/share/plymouth/themes/basecreat/
 
 # İzinleri ayarlayın
-sudo chmod 644 /usr/share/plymouth/themes/custom-theme/*
+sudo chmod 644 /usr/share/plymouth/themes/basecreat/*
 
-# Kaydedin ve etkinleştirin
-sudo plymouth-set-default-theme -R custom-theme
+# Temayı etkinleştirin (initramfs'i de günceller)
+sudo plymouth-set-default-theme -R basecreat
+
+# Gerekirse initramfs'i elle güncelleyin
+sudo update-initramfs -u  # Debian/Ubuntu
+sudo dracut --force       # Fedora/RHEL
+sudo mkinitcpio -P        # Arch Linux
 ```
 
-## Temayı Test Etme
+## 🔍 Önizleme
 
-### plymouth-preview kullanarak (önerilen)
+Yeniden başlatmadan test etmek için:
+
 ```bash
-sudo plymouth-preview --theme-dir=/usr/share/plymouth/themes/custom-theme --theme=custom-theme
-```
+# Yöntem 1: kolay yol
+./preview.sh
 
-### Doğrudan plymouthd kullanarak
-```bash
-# Terminal 1: Arka plan hizmetini (daemon) başlatın
-sudo plymouthd --debug --debug-file=/dev/stdout
+# Yöntem 2: plymouth-preview (plymouth-x11 paketi gerektirir)
+sudo plymouth-preview --theme-dir=/usr/share/plymouth/themes/basecreat --theme=basecreat
 
-# Terminal 2: Açılış ekranını gösterin
+# Yöntem 3: plymouthd ile (iki terminal)
+# Terminal 1:
+sudo plymouthd --debug --debug-file=/dev/stdout --theme=basecreat --theme-dir=/usr/share/plymouth/themes/basecreat
+
+# Terminal 2:
 sudo plymouth --show-splash
-
-# Animasyonu görmek için bekleyin, ardından çıkın
+# Animasyonu gördükten sonra:
 sudo plymouth quit
 ```
 
-### initramfs içinde test etme (gerçek açılışta)
+## 🗑️ Kaldırma
+
 ```bash
-# Kurulumdan sonra initramfs'i güncelleyin
+sudo ./uninstall.sh
+```
+
+Veya manuel:
+
+```bash
+sudo plymouth-set-default-theme -R bgrt  # veya spinner
+sudo rm -rf /usr/share/plymouth/themes/basecreat
 sudo update-initramfs -u
-
-# Ardından açılışta görmek için sistemi yeniden başlatın
 ```
 
-## Özelleştirme
+## ⚙️ Özelleştirme
 
-### Kare Hızını (FPS) Değiştirme
-`custom-theme.script` dosyasını düzenleyin:
+### Kare Hızı Değiştirme
+
+`basecreat.script` dosyasında:
+
 ```javascript
-frame_duration = 0.03333  // ~30 FPS (1/30)
-# 60 FPS için: frame_duration = 0.01666
-# 24 FPS için: frame_duration = 0.04166
+frame_duration = 0.041666  // ~24 FPS
+// 30 FPS için: 0.033333
+// 60 FPS için: 0.016666
 ```
 
-### Arka Plan Rengini Değiştirme
-`custom-theme.script` dosyasını düzenleyin:
+### Arka Plan Rengi
+
+`basecreat.script` dosyasında (`#949494` = 148,148,148):
+
 ```javascript
-Window.SetBackgroundTopColor(0.0, 0.0, 0.0)    // Siyah
-Window.SetBackgroundBottomColor(0.0, 0.0, 0.0) // Siyah
-# Koyu mavi için: (0.0, 0.0, 0.1)
-# Gradyan (renk geçişi) için: farklı üst/alt renkler kullanın
+Window.SetBackgroundTopColor(0.580392, 0.580392, 0.580392)
+Window.SetBackgroundBottomColor(0.580392, 0.580392, 0.580392)
 ```
 
-### Açılış İlerleme Çubuğu Ekleme
-`custom-theme.script` dosyasındaki `progress_callback` fonksiyonunun yorum satırlarını kaldırın ve düzenleyin.
+### Kendi Karelerinizi Kullanma
 
-### Metin Mesajları Ekleme
-`message_callback` fonksiyonunu düzenleyin ve bir yazı tipi (font) ekleyin:
-```javascript
-message_font = Font("DejaVuSans.ttf", 24)
-# Tema dizininde yazı tipi dosyasının bulunmasını gerektirir
+1. Karelerinizi `optimized/` dizinine `0000.png`, `0001.png`, ... formatında yerleştirin
+2. Toplam kare sayısını `basecreat.script` içindeki `frame_count = 136` değerini güncelleyin
+3. Arka plan rengini karelerinizin kenar rengine göre ayarlayın
+4. `sudo ./install.sh` ile yeniden kurun
+
+### Kaynak JPG'lerden Yeniden Optimize Etme
+
+```bash
+mkdir -p optimized
+for f in Other/*.jpg; do
+    base=$(basename "$f" .jpg)
+    convert "$f" -resize "1920x1013!" -strip -colors 16 -depth 8 \
+        -define png:compression-level=9 -define png:compression-strategy=1 \
+        PNG8:"optimized/${base}.png"
+done
 ```
 
-## Sorun Giderme
+## 📁 Dosya Yapısı
 
-### Tema açılışta görünmüyor
-1. initramfs'in güncellendiğinden emin olun: `sudo update-initramfs -u`
-2. Temanın ayarlandığını kontrol edin: `plymouth-set-default-theme`
-3. Dosyaların mevcut olduğunu doğrulayın: `ls -la /usr/share/plymouth/themes/custom-theme/`
-
-### Animasyon çok hızlı veya çok yavaş
-`custom-theme.script` dosyasındaki `frame_duration` değerini ayarlayın.
-
-### Bellek sorunları (çok fazla kare)
-Betik, 10 karelik önbellek ile isteğe bağlı yükleme (on-demand loading) kullanır. Gerekirse `max_cache_size` değerini artırın veya daha az bellek kullanımı için azaltın.
-
-### Kareler ortalanmamış
-Betik her kareyi otomatik olarak ortalar. Hizalama bozuksa kare boyutlarının tutarlı olup olmadığını kontrol edin.
-
-### Siyah ekran / animasyon yok
-1. Plymouth'un kurulu olduğunu kontrol edin: `which plymouthd`
-2. Çekirdek (kernel) komut satırında `splash` parametresinin bulunduğunu doğrulayın
-3. initramfs'in Plymouth'u içerdiğini kontrol edin: `lsinitramfs /boot/initrd.img-$(uname -r) | grep plymouth`
-
-## Tema Yapısı Referansı
-
-### custom-theme.plymouth
-```ini
-[Plymouth Theme]
-Name=Custom Animation
-Description=A custom boot animation theme
-ModuleName=script
-
-[script]
-ImageDir=/usr/share/plymouth/themes/custom-theme
-ScriptFile=/usr/share/plymouth/themes/custom-theme/custom-theme.script
+```
+basecreat-plymouth/
+├── optimized/
+│   └── 0000.png - 0135.png    # 136 optimize edilmiş kare (~1.7 MB)
+├── basecreat.plymouth          # Tema meta verisi
+├── basecreat.script            # Animasyon mantığı (Plymouth script)
+├── install.sh                  # Kurulum betiği
+├── uninstall.sh                # Kaldırma betiği
+├── preview.sh                  # Önizleme betiği
+├── LICENSE                     # GPL-3.0 lisansı
+└── README.md                   # Bu dosya
 ```
 
-### Temel Plymouth Betik Fonksiyonları
-- `Plymouth.SetRefreshFunction(func)` - Her karede çağrılır
-- `Plymouth.SetBootProgressFunction(func)` - Açılış ilerlemesi (0.0-1.0)
-- `Plymouth.SetMessageFunction(func)` - Metin mesajları
-- `Plymouth.SetStatusFunction(func)` - Durum değişiklikleri
-- `Plymouth.SetQuitFunction(func)` - Açılış tamamlandığında çağrılır
+## 🛠️ Optimizasyon Detayları
 
-### Sprite Yöntemleri
-- `sprite.SetImage(image)` - Sprite görselini ayarlar
-- `sprite.SetX(x)`, `sprite.SetY(y)` - Konumu ayarlar
-- `sprite.SetZOrder(z)` - Katman sırasını ayarlar
+Kaynak kareler Blender'dan **2048×1080 JPG (9.9 MB)** olarak geldi. Plymouth teması için şu optimizasyonlar uygulandı:
 
-## Lisans
+1. **Çözünürlük**: 2048×1080 → 1920×1013 (en-boy oranı korunarak 1080p ekrana sığacak şekilde)
+2. **Renk**: 24-bit JPG → 16 renkli paletli PNG8 (görsel olarak kayıpsıza yakın, 4-bit indeksli)
+3. **Sıkıştırma**: PNG sıkıştırma seviyesi 9 (en yüksek kayıpsız sıkıştırma)
+4. **Sonuç**: 9.9 MB → **~1.7 MB** (%83 azalma)
 
-Kareler: Kendi çiziminiz / tasarımınız
-Tema betikleri: MIT Lisansı - değiştirmekte ve dağıtmakta özgürsünüz
+Karelerin arka planı düz gri (`#949494`) olduğundan Plymouth pencere arka planı da aynı renge ayarlandı; böylece farklı ekran çözünürlüklerinde kenarlarda siyah bant oluşmaz.
+
+## 📋 Gereksinimler
+
+- `plymouth` (sistemde kurulu olmalı)
+- `plymouth-x11` (önizleme için `plymouth-preview` komutu)
+- `imagemagick` (kareleri yeniden optimize etmek için)
+
+## 📄 Lisans
+
+GPL-3.0 — ayrıntılar için [LICENSE](LICENSE) dosyasına bakın.
+
+## 🤝 Katkı
+
+1. Fork yapın
+2. Feature branch oluşturun (`git checkout -b feature/yeni-ozellik`)
+3. Değişikliklerinizi commit edin (`git commit -am 'Yeni özellik eklendi'`)
+4. Branch'inizi pushlayın (`git push origin feature/yeni-ozellik`)
+5. Pull Request açın
+
+## 📞 Destek
+
+- **Sorun bildirimi**: [GitHub Issues](https://github.com/Base-Linux/basecreat-plymouth/issues)
+- **Base Linux**: [base-linux.org](https://base-linux.org)

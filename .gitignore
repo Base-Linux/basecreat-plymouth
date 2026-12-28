@@ -1,4 +1,7 @@
-# Orijinal büyük kare dosyaları (447 MB) - depoya eklenmez
+# Kaynak JPG kareleri (9.9 MB) - depoya eklenmez, sadece optimized/ kareleri eklenir
+Other/
+
+# Orijinal büyük kare dosyaları - depoya eklenmez
 *.png
 !optimized/*.png
 
