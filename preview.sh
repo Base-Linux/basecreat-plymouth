@@ -4,11 +4,11 @@
 
 set -e
 
-SOURCE_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/optimized"
+SOURCE_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/frames"
 THEME_NAME="basecreat"
 
 if [[ ! -d "$SOURCE_DIR" ]]; then
-    echo "Error: optimized/ directory not found at $SOURCE_DIR"
+    echo "Error: frames/ directory not found at $SOURCE_DIR"
     exit 1
 fi
 

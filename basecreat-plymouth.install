@@ -1,0 +1,17 @@
+post_install() {
+  echo "==> basecreat Plymouth teması kuruldu."
+  echo "==> Etkinleştirmek için: sudo plymouth-set-default-theme -R basecreat"
+}
+
+post_upgrade() {
+  post_install
+}
+
+pre_remove() {
+  if command -v plymouth-set-default-theme >/dev/null 2>&1; then
+    if [[ "$(plymouth-set-default-theme 2>/dev/null)" == "basecreat" ]]; then
+      echo "==> basecreat etkin tema; başka bir temaya geçiliyor..."
+      plymouth-set-default-theme -R bgrt >/dev/null 2>&1 || true
+    fi
+  fi
+}

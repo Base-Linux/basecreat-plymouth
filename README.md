@@ -9,24 +9,50 @@ Blender ile render edilmiş 136 kareden oluşan animasyonda önce baseOS logosun
 | Özellik | Değer |
 |---------|-------|
 | **Tema Adı** | basecreat |
+| **Paket Adı** | basecreat-plymouth |
 | **Kare Sayısı** | 136 kare (`0000.png` – `0135.png`) |
-| **Çözünürlük** | 1920×1013 (kaynak: 2048×1080) |
+| **Çözünürlük** | 2048×1080 (kaynakla aynı, yeniden boyutlandırma yok) |
 | **Renk Formatı** | 16 renkli palet PNG (PNG8) |
 | **Kare Hızı** | ~24 FPS (~5.7 saniye) |
 | **Arka Plan** | `#949494` (karelerin arka planıyla aynı gri) |
-| **Boyut (kurulu)** | ~1.7 MB |
+| **Boyut (kurulu)** | ~1.8 MB |
 | **Kaynak Boyutu** | 9.9 MB (136 JPG) |
 
-## 🚀 Kurulum
+> **Not:** Plymouth yalnızca PNG ve BMP yükleyebilir (JPG desteklemez). Bu yüzden `Other/` klasöründeki kaynak JPG kareler, çözünürlük düşürülmeden ve görsel kayıp olmadan PNG8'e dönüştürülmüştür. Dönüşüm sonrası boyut zaten 9.9 MB'tan ~1.8 MB'a düşmektedir.
 
-### Otomatik Kurulum (Önerilen)
+## 📦 Arch Linux Paketi (PKGBUILD)
+
+Depo kökünde bir `PKGBUILD` bulunur:
 
 ```bash
-# Depoyu klonlayın
+# Paketi derle (kurulum yapmaz)
+makepkg
+
+# Derle ve kur (kurulumdan sonra etkinleştirmeyi unutmayın)
+makepkg -si
+```
+
+Derleme sonucu: `basecreat-plymouth-1.0.0-1-any.pkg.tar.zst`
+
+Kurulumdan sonra temayı etkinleştirmek için:
+
+```bash
+sudo plymouth-set-default-theme -R basecreat
+```
+
+Kaldırmak için:
+
+```bash
+sudo pacman -Rns basecreat-plymouth
+```
+
+## 🚀 Kurulum (Betik ile)
+
+```bash
 git clone https://github.com/Base-Linux/basecreat-plymouth.git
 cd basecreat-plymouth
 
-# Temayı yükleyin (root yetkisi gerektirir)
+# Temayı yükleyin (root yetkisi gerektirir, initramfs'i de günceller)
 sudo ./install.sh
 ```
 
@@ -37,7 +63,7 @@ sudo ./install.sh
 sudo mkdir -p /usr/share/plymouth/themes/basecreat
 
 # Kareleri ve yapılandırma dosyalarını kopyalayın
-sudo cp optimized/*.png /usr/share/plymouth/themes/basecreat/
+sudo cp frames/*.png /usr/share/plymouth/themes/basecreat/
 sudo cp basecreat.plymouth basecreat.script /usr/share/plymouth/themes/basecreat/
 
 # İzinleri ayarlayın
@@ -108,56 +134,54 @@ Window.SetBackgroundTopColor(0.580392, 0.580392, 0.580392)
 Window.SetBackgroundBottomColor(0.580392, 0.580392, 0.580392)
 ```
 
-### Kendi Karelerinizi Kullanma
-
-1. Karelerinizi `optimized/` dizinine `0000.png`, `0001.png`, ... formatında yerleştirin
-2. Toplam kare sayısını `basecreat.script` içindeki `frame_count = 136` değerini güncelleyin
-3. Arka plan rengini karelerinizin kenar rengine göre ayarlayın
-4. `sudo ./install.sh` ile yeniden kurun
-
-### Kaynak JPG'lerden Yeniden Optimize Etme
+### Kaynak JPG'lerden PNG Kareleri Yeniden Oluşturma
 
 ```bash
-mkdir -p optimized
+mkdir -p frames
 for f in Other/*.jpg; do
     base=$(basename "$f" .jpg)
-    convert "$f" -resize "1920x1013!" -strip -colors 16 -depth 8 \
+    convert "$f" -strip -colors 16 \
         -define png:compression-level=9 -define png:compression-strategy=1 \
-        PNG8:"optimized/${base}.png"
+        PNG8:"frames/${base}.png"
 done
 ```
+
+### Yeni Kareler Ekleme
+
+1. Kareleri `frames/` dizinine `0000.png`, `0001.png`, ... formatında yerleştirin
+2. Toplam kare sayısını `basecreat.script` içindeki `frame_count = 136` değerini güncelleyin
+3. Arka plan rengini karelerinizin kenar rengine göre ayarlayın
+4. Yeni bir sürüm etiketi için `pkgver` değerini artırıp değişiklikleri pushlayın, ardından `v$pkgver` etiketi oluşturup pushlayın
 
 ## 📁 Dosya Yapısı
 
 ```
 basecreat-plymouth/
-├── optimized/
-│   └── 0000.png - 0135.png    # 136 optimize edilmiş kare (~1.7 MB)
-├── basecreat.plymouth          # Tema meta verisi
-├── basecreat.script            # Animasyon mantığı (Plymouth script)
-├── install.sh                  # Kurulum betiği
-├── uninstall.sh                # Kaldırma betiği
-├── preview.sh                  # Önizleme betiği
-├── LICENSE                     # GPL-3.0 lisansı
-└── README.md                   # Bu dosya
+├── frames/
+│   └── 0000.png - 0135.png     # 136 kare (2048×1080, PNG8, ~1.8 MB)
+├── basecreat.plymouth           # Tema meta verisi
+├── basecreat.script             # Animasyon mantığı (Plymouth script)
+├── PKGBUILD                     # Arch Linux paket derleme betiği
+├── basecreat-plymouth.install   # Paket kurulum/kaldırma mesajları
+├── install.sh                   # Kurulum betiği
+├── uninstall.sh                 # Kaldırma betiği
+├── preview.sh                   # Önizleme betiği
+├── LICENSE                      # GPL-3.0 lisansı
+└── README.md                    # Bu dosya
 ```
 
-## 🛠️ Optimizasyon Detayları
+## 🛠️ Notlar
 
-Kaynak kareler Blender'dan **2048×1080 JPG (9.9 MB)** olarak geldi. Plymouth teması için şu optimizasyonlar uygulandı:
-
-1. **Çözünürlük**: 2048×1080 → 1920×1013 (en-boy oranı korunarak 1080p ekrana sığacak şekilde)
-2. **Renk**: 24-bit JPG → 16 renkli paletli PNG8 (görsel olarak kayıpsıza yakın, 4-bit indeksli)
-3. **Sıkıştırma**: PNG sıkıştırma seviyesi 9 (en yüksek kayıpsız sıkıştırma)
-4. **Sonuç**: 9.9 MB → **~1.7 MB** (%83 azalma)
-
-Karelerin arka planı düz gri (`#949494`) olduğundan Plymouth pencere arka planı da aynı renge ayarlandı; böylece farklı ekran çözünürlüklerinde kenarlarda siyah bant oluşmaz.
+- Karelerin arka planı düz gri (`#949494`) olduğundan Plymouth pencere arka planı da aynı renge ayarlandı; böylece farklı ekran çözünürlüklerinde kenarlarda siyah bant oluşmaz.
+- Kareler isteğe bağlı olarak (talep üzerine) yüklenir ve yalnızca son 10 kare bellekte tutulur (`max_cache_size`).
+- Animasyon son karede (logo + baseOS yazısı) sabit kalır.
 
 ## 📋 Gereksinimler
 
 - `plymouth` (sistemde kurulu olmalı)
 - `plymouth-x11` (önizleme için `plymouth-preview` komutu)
-- `imagemagick` (kareleri yeniden optimize etmek için)
+- `imagemagick` (kaynak JPG'leri PNG'ye dönüştürmek için)
+- `base-devel` (PKGBUILD derlemek için)
 
 ## 📄 Lisans
 

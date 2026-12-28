@@ -18,15 +18,14 @@ if [[ $EUID -ne 0 ]]; then
    exit 1
 fi
 
-# Verify optimized frames exist
-if [[ ! -d "$SOURCE_DIR/optimized" ]]; then
-    echo "Error: optimized/ directory not found"
-    echo "Run optimization first or ensure optimized frames are present"
+# Verify frames exist
+if [[ ! -d "$SOURCE_DIR/frames" ]]; then
+    echo "Error: frames/ directory not found"
     exit 1
 fi
 
-frame_count=$(ls "$SOURCE_DIR/optimized"/*.png 2>/dev/null | wc -l)
-echo "Found $frame_count optimized frames"
+frame_count=$(ls "$SOURCE_DIR/frames"/*.png 2>/dev/null | wc -l)
+echo "Found $frame_count frames"
 
 if [[ $frame_count -lt 50 ]]; then
     echo "Error: Too few frames ($frame_count). Expected 136."
@@ -36,9 +35,9 @@ fi
 # Create theme directory
 mkdir -p "$THEME_DIR"
 
-# Copy all optimized PNG frames
-echo "Copying $frame_count optimized frames..."
-cp "$SOURCE_DIR/optimized"/*.png "$THEME_DIR/"
+# Copy all PNG frames
+echo "Copying $frame_count frames..."
+cp "$SOURCE_DIR/frames"/*.png "$THEME_DIR/"
 
 # Copy theme files
 echo "Copying theme configuration..."
@@ -54,24 +53,20 @@ chmod 644 "$THEME_DIR"/*.script
 sed -i "s|ImageDir=.*|ImageDir=$THEME_DIR|" "$THEME_DIR/basecreat.plymouth"
 sed -i "s|ScriptFile=.*|ScriptFile=$THEME_DIR/basecreat.script|" "$THEME_DIR/basecreat.plymouth"
 
-# Register the theme with Plymouth
+# Register the theme with Plymouth (also rebuilds initramfs)
 echo "Registering theme with Plymouth..."
 plymouth-set-default-theme -R "$THEME_NAME"
 
 echo ""
 echo "✅ Theme '$THEME_NAME' installed successfully!"
 echo ""
-echo "Theme size: ~1.7 MB (optimized from 9.9 MB source frames)"
-echo "Resolution: 1920x1013 | 16-color PNG8 | $frame_count frames @ 24 FPS"
+echo "Theme size: ~1.8 MB | 136 frames | native 2048x1080 | 16-color PNG8 | 24 FPS"
 echo ""
 echo "To test without rebooting:"
 echo "  sudo plymouthd --debug --debug-file=/dev/stdout"
 echo "  sudo plymouth --show-splash"
-echo "  sleep 20"
+echo "  sleep 10"
 echo "  sudo plymouth quit"
-echo ""
-echo "To preview with plymouth-preview (if available):"
-echo "  sudo plymouth-preview $THEME_NAME"
 echo ""
 echo "To change theme later:"
 echo "  sudo plymouth-set-default-theme $THEME_NAME -R"

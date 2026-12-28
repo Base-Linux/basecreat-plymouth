@@ -1,5 +1,5 @@
 # basecreat Plymouth Boot Animation Theme
-# 136 frames at 1920x1013, 16-color PNG8, plays at ~24fps = ~5.7 seconds
+# 136 frames at 2048x1080, 16-color PNG8, plays at ~24fps = ~5.7 seconds
 # Animation: baseOS logo shapes assemble, then "baseOS" text slides in.
 # Optimized: loads frames on-demand to reduce memory usage.
 

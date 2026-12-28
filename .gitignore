@@ -1,13 +1,20 @@
-# Kaynak JPG kareleri (9.9 MB) - depoya eklenmez, sadece optimized/ kareleri eklenir
+# Kaynak JPG kareleri (9.9 MB) - repoya eklenmez, frames/ PNG'leri repoda
 Other/
 
-# Orijinal büyük kare dosyaları - depoya eklenmez
+# PNG kareleri sadece frames/ altında izin ver
 *.png
-!optimized/*.png
+!frames/*.png
 
 # Yedek ve geçici dosyalar
 backup_original/
+optimized/
 *.zip
+
+# makepkg çıktıları
+*.pkg.tar.zst
+*.pkg.tar.zst.sig
+pkg/
+src/
 
 # Sistem dosyaları
 .DS_Store
